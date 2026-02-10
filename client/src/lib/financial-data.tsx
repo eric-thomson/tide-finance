@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { startOfMonth, subMonths, format } from 'date-fns';
+import { startOfMonth, subMonths, format, addMonths } from 'date-fns';
 
 // Types
 export type TransactionType = 'income' | 'expense';
@@ -19,6 +19,7 @@ export interface Budget {
   limit: number;
   spent: number; // Calculated from transactions
   color: string;
+  month: string; // ISO format: yyyy-MM
 }
 
 export interface Goal {
@@ -37,6 +38,7 @@ interface FinancialContextType {
   addTransaction: (transaction: Omit<Transaction, 'id'>) => void;
   deleteTransaction: (id: string) => void;
   addBudget: (budget: Omit<Budget, 'id' | 'spent'>) => void;
+  updateBudget: (id: string, updates: Partial<Budget>) => void;
   addGoal: (goal: Omit<Goal, 'id'>) => void;
   updateGoalAmount: (id: string, amount: number) => void;
   totalIncome: number;
@@ -47,6 +49,9 @@ interface FinancialContextType {
 const FinancialContext = createContext<FinancialContextType | undefined>(undefined);
 
 // Mock Data
+const currentMonth = format(new Date(), 'yyyy-MM');
+const prevMonth = format(subMonths(new Date(), 1), 'yyyy-MM');
+
 const MOCK_TRANSACTIONS: Transaction[] = [
   { id: '1', date: new Date(), amount: 2500, description: 'Paycheck', category: 'Salary', type: 'income' },
   { id: '2', date: new Date(), amount: 1200, description: 'Rent', category: 'Housing', type: 'expense' },
@@ -58,10 +63,11 @@ const MOCK_TRANSACTIONS: Transaction[] = [
 ];
 
 const MOCK_BUDGETS: Budget[] = [
-  { id: '1', category: 'Housing', limit: 1200, spent: 1200, color: 'var(--chart-1)' },
-  { id: '2', category: 'Food', limit: 400, spent: 150, color: 'var(--chart-2)' },
-  { id: '3', category: 'Transportation', limit: 200, spent: 60, color: 'var(--chart-3)' },
-  { id: '4', category: 'Entertainment', limit: 150, spent: 0, color: 'var(--chart-4)' },
+  { id: '1', category: 'Housing', limit: 1200, spent: 1200, color: 'var(--chart-1)', month: currentMonth },
+  { id: '2', category: 'Food', limit: 400, spent: 150, color: 'var(--chart-2)', month: currentMonth },
+  { id: '3', category: 'Transportation', limit: 200, spent: 60, color: 'var(--chart-3)', month: currentMonth },
+  { id: '4', category: 'Entertainment', limit: 150, spent: 0, color: 'var(--chart-4)', month: currentMonth },
+  { id: '5', category: 'Food', limit: 350, spent: 300, color: 'var(--chart-2)', month: prevMonth },
 ];
 
 const MOCK_GOALS: Goal[] = [
@@ -90,7 +96,10 @@ export function FinancialProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const newBudgets = budgets.map(budget => {
       const spent = transactions
-        .filter(t => t.type === 'expense' && t.category === budget.category)
+        .filter(t => {
+          const tMonth = format(t.date, 'yyyy-MM');
+          return t.type === 'expense' && t.category === budget.category && tMonth === budget.month;
+        })
         .reduce((sum, t) => sum + t.amount, 0);
       return { ...budget, spent };
     });
@@ -98,7 +107,7 @@ export function FinancialProvider({ children }: { children: React.ReactNode }) {
     if (JSON.stringify(newBudgets) !== JSON.stringify(budgets)) {
       setBudgets(newBudgets);
     }
-  }, [transactions]);
+  }, [transactions, budgets]);
 
   const addTransaction = (transaction: Omit<Transaction, 'id'>) => {
     const newTransaction = { ...transaction, id: Math.random().toString(36).substr(2, 9) };
@@ -112,6 +121,10 @@ export function FinancialProvider({ children }: { children: React.ReactNode }) {
   const addBudget = (budget: Omit<Budget, 'id' | 'spent'>) => {
     const newBudget = { ...budget, id: Math.random().toString(36).substr(2, 9), spent: 0 };
     setBudgets([...budgets, newBudget]);
+  };
+
+  const updateBudget = (id: string, updates: Partial<Budget>) => {
+    setBudgets(budgets.map(b => b.id === id ? { ...b, ...updates } : b));
   };
 
   const addGoal = (goal: Omit<Goal, 'id'>) => {
@@ -131,6 +144,7 @@ export function FinancialProvider({ children }: { children: React.ReactNode }) {
       addTransaction,
       deleteTransaction,
       addBudget,
+      updateBudget,
       addGoal,
       updateGoalAmount,
       totalIncome,
