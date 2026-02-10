@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { FinancialProvider } from "@/lib/financial-data";
 import { Layout } from "@/components/layout";
 import Dashboard from "@/pages/dashboard";
+import Accounts from "@/pages/accounts";
 import Transactions from "@/pages/transactions";
 import Budgets from "@/pages/budgets";
 import Goals from "@/pages/goals";
@@ -16,6 +17,7 @@ function Router() {
     <Layout>
       <Switch>
         <Route path="/" component={Dashboard} />
+        <Route path="/accounts" component={Accounts} />
         <Route path="/transactions" component={Transactions} />
         <Route path="/budgets" component={Budgets} />
         <Route path="/goals" component={Goals} />

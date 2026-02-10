@@ -3,6 +3,15 @@ import { startOfMonth, subMonths, format, addMonths } from 'date-fns';
 
 // Types
 export type TransactionType = 'income' | 'expense';
+export type AccountType = 'checking' | 'savings' | 'credit' | 'investment';
+
+export interface Account {
+  id: string;
+  name: string;
+  type: AccountType;
+  balance: number;
+  color: string;
+}
 
 export interface Transaction {
   id: string;
@@ -11,6 +20,7 @@ export interface Transaction {
   description: string;
   category: string;
   type: TransactionType;
+  accountId: string;
 }
 
 export interface Budget {
@@ -35,12 +45,15 @@ interface FinancialContextType {
   transactions: Transaction[];
   budgets: Budget[];
   goals: Goal[];
+  accounts: Account[];
   addTransaction: (transaction: Omit<Transaction, 'id'>) => void;
   deleteTransaction: (id: string) => void;
   addBudget: (budget: Omit<Budget, 'id' | 'spent'>) => void;
   updateBudget: (id: string, updates: Partial<Budget>) => void;
   addGoal: (goal: Omit<Goal, 'id'>) => void;
   updateGoalAmount: (id: string, amount: number) => void;
+  addAccount: (account: Omit<Account, 'id'>) => void;
+  updateAccount: (id: string, updates: Partial<Account>) => void;
   totalIncome: number;
   totalExpenses: number;
   netSavings: number;
@@ -52,14 +65,19 @@ const FinancialContext = createContext<FinancialContextType | undefined>(undefin
 const currentMonth = format(new Date(), 'yyyy-MM');
 const prevMonth = format(subMonths(new Date(), 1), 'yyyy-MM');
 
+const MOCK_ACCOUNTS: Account[] = [
+  { id: 'acc1', name: 'Main Checking', type: 'checking', balance: 5420.50, color: 'var(--chart-1)' },
+  { id: 'acc2', name: 'Rainy Day Savings', type: 'savings', balance: 12800.00, color: 'var(--chart-2)' },
+];
+
 const MOCK_TRANSACTIONS: Transaction[] = [
-  { id: '1', date: new Date(), amount: 2500, description: 'Paycheck', category: 'Salary', type: 'income' },
-  { id: '2', date: new Date(), amount: 1200, description: 'Rent', category: 'Housing', type: 'expense' },
-  { id: '3', date: subMonths(new Date(), 0), amount: 150, description: 'Grocery Run', category: 'Food', type: 'expense' },
-  { id: '4', date: subMonths(new Date(), 0), amount: 45, description: 'Coffee Shop', category: 'Dining', type: 'expense' },
-  { id: '5', date: subMonths(new Date(), 0), amount: 60, description: 'Gas', category: 'Transportation', type: 'expense' },
-  { id: '6', date: subMonths(new Date(), 0), amount: 120, description: 'Electric Bill', category: 'Utilities', type: 'expense' },
-  { id: '7', date: subMonths(new Date(), 1), amount: 2500, description: 'Paycheck', category: 'Salary', type: 'income' },
+  { id: '1', date: new Date(), amount: 2500, description: 'Paycheck', category: 'Salary', type: 'income', accountId: 'acc1' },
+  { id: '2', date: new Date(), amount: 1200, description: 'Rent', category: 'Housing', type: 'expense', accountId: 'acc1' },
+  { id: '3', date: subMonths(new Date(), 0), amount: 150, description: 'Grocery Run', category: 'Food', type: 'expense', accountId: 'acc1' },
+  { id: '4', date: subMonths(new Date(), 0), amount: 45, description: 'Coffee Shop', category: 'Dining', type: 'expense', accountId: 'acc1' },
+  { id: '5', date: subMonths(new Date(), 0), amount: 60, description: 'Gas', category: 'Transportation', type: 'expense', accountId: 'acc1' },
+  { id: '6', date: subMonths(new Date(), 0), amount: 120, description: 'Electric Bill', category: 'Utilities', type: 'expense', accountId: 'acc1' },
+  { id: '7', date: subMonths(new Date(), 1), amount: 2500, description: 'Paycheck', category: 'Salary', type: 'income', accountId: 'acc1' },
 ];
 
 const MOCK_BUDGETS: Budget[] = [
@@ -80,6 +98,7 @@ export function FinancialProvider({ children }: { children: React.ReactNode }) {
   const [transactions, setTransactions] = useState<Transaction[]>(MOCK_TRANSACTIONS);
   const [budgets, setBudgets] = useState<Budget[]>(MOCK_BUDGETS);
   const [goals, setGoals] = useState<Goal[]>(MOCK_GOALS);
+  const [accounts, setAccounts] = useState<Account[]>(MOCK_ACCOUNTS);
 
   // Calculate derived state
   const totalIncome = transactions
@@ -103,7 +122,7 @@ export function FinancialProvider({ children }: { children: React.ReactNode }) {
         .reduce((sum, t) => sum + t.amount, 0);
       return { ...budget, spent };
     });
-    // Only update if values actually changed to avoid infinite loop (simplified check)
+    // Only update if values actually changed to avoid infinite loop
     if (JSON.stringify(newBudgets) !== JSON.stringify(budgets)) {
       setBudgets(newBudgets);
     }
@@ -112,9 +131,28 @@ export function FinancialProvider({ children }: { children: React.ReactNode }) {
   const addTransaction = (transaction: Omit<Transaction, 'id'>) => {
     const newTransaction = { ...transaction, id: Math.random().toString(36).substr(2, 9) };
     setTransactions([newTransaction, ...transactions]);
+    
+    // Update account balance
+    setAccounts(prev => prev.map(acc => {
+      if (acc.id === transaction.accountId) {
+        const adjustment = transaction.type === 'income' ? transaction.amount : -transaction.amount;
+        return { ...acc, balance: acc.balance + adjustment };
+      }
+      return acc;
+    }));
   };
 
   const deleteTransaction = (id: string) => {
+    const transaction = transactions.find(t => t.id === id);
+    if (transaction) {
+      setAccounts(prev => prev.map(acc => {
+        if (acc.id === transaction.accountId) {
+          const adjustment = transaction.type === 'income' ? -transaction.amount : transaction.amount;
+          return { ...acc, balance: acc.balance + adjustment };
+        }
+        return acc;
+      }));
+    }
     setTransactions(transactions.filter(t => t.id !== id));
   };
 
@@ -136,17 +174,29 @@ export function FinancialProvider({ children }: { children: React.ReactNode }) {
     setGoals(goals.map(g => g.id === id ? { ...g, currentAmount: amount } : g));
   };
 
+  const addAccount = (account: Omit<Account, 'id'>) => {
+    const newAccount = { ...account, id: Math.random().toString(36).substr(2, 9) };
+    setAccounts([...accounts, newAccount]);
+  };
+
+  const updateAccount = (id: string, updates: Partial<Account>) => {
+    setAccounts(accounts.map(acc => acc.id === id ? { ...acc, ...updates } : acc));
+  };
+
   return (
     <FinancialContext.Provider value={{
       transactions,
       budgets,
       goals,
+      accounts,
       addTransaction,
       deleteTransaction,
       addBudget,
       updateBudget,
       addGoal,
       updateGoalAmount,
+      addAccount,
+      updateAccount,
       totalIncome,
       totalExpenses,
       netSavings
