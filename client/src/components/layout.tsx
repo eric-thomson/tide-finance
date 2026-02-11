@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'wouter';
-import { LayoutDashboard, Receipt, PieChart, Target, Wallet, Menu, X, Plus } from 'lucide-react';
+import { LayoutDashboard, Receipt, PieChart, Target, Wallet, BarChart3, Menu, X, Plus } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -38,6 +38,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { name: 'Transactions', href: '/transactions', icon: Receipt },
     { name: 'Budgets', href: '/budgets', icon: PieChart },
     { name: 'Goals', href: '/goals', icon: Target },
+    { name: 'Insights', href: '/insights', icon: BarChart3 },
   ];
 
   const NavContent = () => (

@@ -10,6 +10,7 @@ import Accounts from "@/pages/accounts";
 import Transactions from "@/pages/transactions";
 import Budgets from "@/pages/budgets";
 import Goals from "@/pages/goals";
+import Insights from "@/pages/insights";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -21,6 +22,7 @@ function Router() {
         <Route path="/transactions" component={Transactions} />
         <Route path="/budgets" component={Budgets} />
         <Route path="/goals" component={Goals} />
+        <Route path="/insights" component={Insights} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
