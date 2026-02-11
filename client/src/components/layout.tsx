@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'wouter';
-import { LayoutDashboard, Receipt, PieChart, Target, Wallet, BarChart3, Bell, Menu, X, Plus } from 'lucide-react';
+import { LayoutDashboard, Receipt, PieChart, Target, Wallet, BarChart3, Bell, UserCircle, Menu, X, Plus } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -32,7 +32,7 @@ const TransactionDialog = () => {
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { notifications } = useFinancial();
+  const { notifications, profile } = useFinancial();
   const unreadCount = notifications.filter(n => !n.read).length;
 
   const navigation = [
@@ -43,6 +43,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { name: 'Goals', href: '/goals', icon: Target },
     { name: 'Insights', href: '/insights', icon: BarChart3 },
     { name: 'Notifications', href: '/notifications', icon: Bell, badge: unreadCount },
+    { name: 'Profile', href: '/profile', icon: UserCircle },
   ];
 
   const NavContent = () => (

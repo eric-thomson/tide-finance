@@ -50,12 +50,25 @@ export interface Notification {
   read: boolean;
 }
 
+export interface UserProfile {
+  name: string;
+  email: string;
+  avatar?: string;
+  currency: string;
+  linkedUser?: {
+    name: string;
+    email: string;
+    status: 'pending' | 'active';
+  };
+}
+
 interface FinancialContextType {
   transactions: Transaction[];
   budgets: Budget[];
   goals: Goal[];
   accounts: Account[];
   notifications: Notification[];
+  profile: UserProfile;
   addTransaction: (transaction: Omit<Transaction, 'id'>) => void;
   deleteTransaction: (id: string) => void;
   addBudget: (budget: Omit<Budget, 'id' | 'spent'>) => void;
@@ -65,6 +78,7 @@ interface FinancialContextType {
   addAccount: (account: Omit<Account, 'id'>) => void;
   updateAccount: (id: string, updates: Partial<Account>) => void;
   markNotificationAsRead: (id: string) => void;
+  updateProfile: (updates: Partial<UserProfile>) => void;
   totalIncome: number;
   totalExpenses: number;
   netSavings: number;
@@ -112,12 +126,19 @@ const MOCK_NOTIFICATIONS: Notification[] = [
   { id: 'n4', title: 'Unusual Spending', message: 'A transaction of $450 was detected at "Apple Store".', date: subMonths(new Date(), 0), type: 'warning', read: false },
 ];
 
+const MOCK_PROFILE: UserProfile = {
+  name: 'Alex Coastal',
+  email: 'alex@tide.app',
+  currency: 'USD',
+};
+
 export function FinancialProvider({ children }: { children: React.ReactNode }) {
   const [transactions, setTransactions] = useState<Transaction[]>(MOCK_TRANSACTIONS);
   const [budgets, setBudgets] = useState<Budget[]>(MOCK_BUDGETS);
   const [goals, setGoals] = useState<Goal[]>(MOCK_GOALS);
   const [accounts, setAccounts] = useState<Account[]>(MOCK_ACCOUNTS);
   const [notifications, setNotifications] = useState<Notification[]>(MOCK_NOTIFICATIONS);
+  const [profile, setProfile] = useState<UserProfile>(MOCK_PROFILE);
 
   // Calculate derived state
   const totalIncome = transactions
@@ -206,6 +227,10 @@ export function FinancialProvider({ children }: { children: React.ReactNode }) {
     setNotifications(notifications.map(n => n.id === id ? { ...n, read: true } : n));
   };
 
+  const updateProfile = (updates: Partial<UserProfile>) => {
+    setProfile(prev => ({ ...prev, ...updates }));
+  };
+
   return (
     <FinancialContext.Provider value={{
       transactions,
@@ -213,6 +238,7 @@ export function FinancialProvider({ children }: { children: React.ReactNode }) {
       goals,
       accounts,
       notifications,
+      profile,
       addTransaction,
       deleteTransaction,
       addBudget,
@@ -222,6 +248,7 @@ export function FinancialProvider({ children }: { children: React.ReactNode }) {
       addAccount,
       updateAccount,
       markNotificationAsRead,
+      updateProfile,
       totalIncome,
       totalExpenses,
       netSavings
