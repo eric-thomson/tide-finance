@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'wouter';
-import { LayoutDashboard, Receipt, PieChart, Target, Wallet, BarChart3, Menu, X, Plus } from 'lucide-react';
+import { LayoutDashboard, Receipt, PieChart, Target, Wallet, BarChart3, Bell, Menu, X, Plus } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { TransactionForm } from './transaction-form';
 import { cn } from "@/lib/utils";
+import { useFinancial } from "@/lib/financial-data";
 
 // Assuming we will create this component
 const TransactionDialog = () => {
@@ -31,6 +32,8 @@ const TransactionDialog = () => {
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { notifications } = useFinancial();
+  const unreadCount = notifications.filter(n => !n.read).length;
 
   const navigation = [
     { name: 'Dashboard', href: '/', icon: LayoutDashboard },
@@ -39,6 +42,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { name: 'Budgets', href: '/budgets', icon: PieChart },
     { name: 'Goals', href: '/goals', icon: Target },
     { name: 'Insights', href: '/insights', icon: BarChart3 },
+    { name: 'Notifications', href: '/notifications', icon: Bell, badge: unreadCount },
   ];
 
   const NavContent = () => (
@@ -70,7 +74,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-primary rounded-r-full" />
                 )}
                 <item.icon className={cn("h-5 w-5 transition-colors", isActive ? "text-primary" : "text-muted-foreground group-hover:text-primary")} />
-                {item.name}
+                <span className="flex-1">{item.name}</span>
+                {item.badge !== undefined && item.badge > 0 && (
+                  <span className="bg-primary text-white text-[10px] font-bold h-4 min-w-[16px] px-1 flex items-center justify-center rounded-full">
+                    {item.badge}
+                  </span>
+                )}
               </div>
             </Link>
           );

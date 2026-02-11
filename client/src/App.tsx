@@ -11,6 +11,7 @@ import Transactions from "@/pages/transactions";
 import Budgets from "@/pages/budgets";
 import Goals from "@/pages/goals";
 import Insights from "@/pages/insights";
+import Notifications from "@/pages/notifications";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -23,6 +24,7 @@ function Router() {
         <Route path="/budgets" component={Budgets} />
         <Route path="/goals" component={Goals} />
         <Route path="/insights" component={Insights} />
+        <Route path="/notifications" component={Notifications} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

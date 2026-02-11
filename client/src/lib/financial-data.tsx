@@ -41,11 +41,21 @@ export interface Goal {
   icon: string;
 }
 
+export interface Notification {
+  id: string;
+  title: string;
+  message: string;
+  date: Date;
+  type: 'info' | 'warning' | 'alert';
+  read: boolean;
+}
+
 interface FinancialContextType {
   transactions: Transaction[];
   budgets: Budget[];
   goals: Goal[];
   accounts: Account[];
+  notifications: Notification[];
   addTransaction: (transaction: Omit<Transaction, 'id'>) => void;
   deleteTransaction: (id: string) => void;
   addBudget: (budget: Omit<Budget, 'id' | 'spent'>) => void;
@@ -54,6 +64,7 @@ interface FinancialContextType {
   updateGoalAmount: (id: string, amount: number) => void;
   addAccount: (account: Omit<Account, 'id'>) => void;
   updateAccount: (id: string, updates: Partial<Account>) => void;
+  markNotificationAsRead: (id: string) => void;
   totalIncome: number;
   totalExpenses: number;
   netSavings: number;
@@ -94,11 +105,19 @@ const MOCK_GOALS: Goal[] = [
   { id: '3', name: 'Emergency Fund', targetAmount: 10000, currentAmount: 4500, deadline: new Date(2027, 0, 1), icon: '🛡️' },
 ];
 
+const MOCK_NOTIFICATIONS: Notification[] = [
+  { id: 'n1', title: 'Low Balance Alert', message: 'Your Main Checking account is below $500.', date: new Date(), type: 'warning', read: false },
+  { id: 'n2', title: 'Bill Due Tomorrow', message: 'Electric Bill ($120) is due in 24 hours.', date: new Date(), type: 'alert', read: false },
+  { id: 'n3', title: 'Budget Reached', message: 'You have reached 100% of your Housing budget.', date: subMonths(new Date(), 0), type: 'info', read: true },
+  { id: 'n4', title: 'Unusual Spending', message: 'A transaction of $450 was detected at "Apple Store".', date: subMonths(new Date(), 0), type: 'warning', read: false },
+];
+
 export function FinancialProvider({ children }: { children: React.ReactNode }) {
   const [transactions, setTransactions] = useState<Transaction[]>(MOCK_TRANSACTIONS);
   const [budgets, setBudgets] = useState<Budget[]>(MOCK_BUDGETS);
   const [goals, setGoals] = useState<Goal[]>(MOCK_GOALS);
   const [accounts, setAccounts] = useState<Account[]>(MOCK_ACCOUNTS);
+  const [notifications, setNotifications] = useState<Notification[]>(MOCK_NOTIFICATIONS);
 
   // Calculate derived state
   const totalIncome = transactions
@@ -183,12 +202,17 @@ export function FinancialProvider({ children }: { children: React.ReactNode }) {
     setAccounts(accounts.map(acc => acc.id === id ? { ...acc, ...updates } : acc));
   };
 
+  const markNotificationAsRead = (id: string) => {
+    setNotifications(notifications.map(n => n.id === id ? { ...n, read: true } : n));
+  };
+
   return (
     <FinancialContext.Provider value={{
       transactions,
       budgets,
       goals,
       accounts,
+      notifications,
       addTransaction,
       deleteTransaction,
       addBudget,
@@ -197,6 +221,7 @@ export function FinancialProvider({ children }: { children: React.ReactNode }) {
       updateGoalAmount,
       addAccount,
       updateAccount,
+      markNotificationAsRead,
       totalIncome,
       totalExpenses,
       netSavings
