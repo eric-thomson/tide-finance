@@ -44,6 +44,7 @@ export function TransactionForm({ onSuccess }: { onSuccess?: () => void }) {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
+    console.log("Submitting values:", values);
     if (values.isSplit) {
       const splitTotal = values.splits?.reduce((sum, s) => sum + s.amount, 0) || 0;
       if (Math.abs(splitTotal - values.totalAmount) > 0.01) {
@@ -66,8 +67,7 @@ export function TransactionForm({ onSuccess }: { onSuccess?: () => void }) {
         });
       });
     } else {
-      // Logic for non-split transaction (needs a default category)
-      // For simplicity in this mockup, we'll just use the first split's category or "Other"
+      // Logic for non-split transaction
       const category = values.splits?.[0]?.category || "Other";
       addTransaction({
         description: values.description,

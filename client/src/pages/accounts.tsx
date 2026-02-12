@@ -2,7 +2,7 @@ import { useFinancial } from "@/lib/financial-data";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Plus, CreditCard, Wallet, Landmark, PiggyBank } from "lucide-react";
+import { Plus, CreditCard, Wallet, Landmark, PiggyBank, Edit2, Trash2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,22 +18,26 @@ const accountSchema = z.object({
   balance: z.coerce.number(),
 });
 
-function AccountForm({ onSuccess }: { onSuccess: () => void }) {
-  const { addAccount } = useFinancial();
+function AccountForm({ account, onSuccess }: { account?: any, onSuccess: () => void }) {
+  const { addAccount, updateAccount } = useFinancial();
   const form = useForm({
     resolver: zodResolver(accountSchema),
     defaultValues: {
-      name: "",
-      type: "checking",
-      balance: 0,
+      name: account?.name || "",
+      type: account?.type || "checking",
+      balance: account?.balance || 0,
     }
   });
 
   const onSubmit = (values: any) => {
-    addAccount({
-      ...values,
-      color: `var(--chart-${(Math.floor(Math.random() * 5) + 1)})`
-    });
+    if (account) {
+      updateAccount(account.id, values);
+    } else {
+      addAccount({
+        ...values,
+        color: `var(--chart-${(Math.floor(Math.random() * 5) + 1)})`
+      });
+    }
     onSuccess();
   };
 
@@ -45,7 +49,7 @@ function AccountForm({ onSuccess }: { onSuccess: () => void }) {
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Account Name</FormLabel>
+              <FormLabel>Account Name</Label>
               <FormControl>
                 <Input placeholder="e.g. Chase Checking" {...field} />
               </FormControl>
@@ -58,7 +62,7 @@ function AccountForm({ onSuccess }: { onSuccess: () => void }) {
           name="type"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Account Type</FormLabel>
+              <FormLabel>Account Type</Label>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
@@ -81,7 +85,7 @@ function AccountForm({ onSuccess }: { onSuccess: () => void }) {
           name="balance"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Initial Balance</FormLabel>
+              <FormLabel>Balance</FormLabel>
               <FormControl>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
@@ -92,15 +96,16 @@ function AccountForm({ onSuccess }: { onSuccess: () => void }) {
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full">Add Account</Button>
+        <Button type="submit" className="w-full">{account ? "Update Account" : "Add Account"}</Button>
       </form>
     </Form>
   );
 }
 
 export default function Accounts() {
-  const { accounts } = useFinancial();
+  const { accounts, updateAccount } = useFinancial();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingAccount, setEditingAccount] = useState<any>(null);
 
   const getIcon = (type: string) => {
     switch (type) {
@@ -118,7 +123,10 @@ export default function Accounts() {
           <h2 className="text-3xl font-serif font-bold text-primary mb-2">My Accounts</h2>
           <p className="text-muted-foreground">Manage your balances and institutions.</p>
         </div>
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <Dialog open={isDialogOpen} onOpenChange={(open) => {
+          setIsDialogOpen(open);
+          if (!open) setEditingAccount(null);
+        }}>
           <DialogTrigger asChild>
             <Button className="bg-primary hover:bg-primary/90 text-white rounded-full">
               <Plus className="h-4 w-4 mr-2" /> New Account
@@ -126,9 +134,11 @@ export default function Accounts() {
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle className="text-2xl font-serif text-primary">Add Account</DialogTitle>
+              <DialogTitle className="text-2xl font-serif text-primary">
+                {editingAccount ? "Edit Account" : "Add Account"}
+              </DialogTitle>
             </DialogHeader>
-            <AccountForm onSuccess={() => setIsDialogOpen(false)} />
+            <AccountForm account={editingAccount} onSuccess={() => setIsDialogOpen(false)} />
           </DialogContent>
         </Dialog>
       </div>
@@ -146,6 +156,19 @@ export default function Accounts() {
               <Card className="glass-card border-none relative overflow-hidden group">
                 <div className="absolute top-0 right-0 p-4 opacity-10" style={{ color: account.color }}>
                   <Icon className="w-16 h-16" />
+                </div>
+                <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    className="h-8 w-8 hover:bg-white/50"
+                    onClick={() => {
+                      setEditingAccount(account);
+                      setIsDialogOpen(true);
+                    }}
+                  >
+                    <Edit2 className="h-4 w-4 text-primary" />
+                  </Button>
                 </div>
                 <CardHeader>
                   <p className="text-xs text-muted-foreground uppercase tracking-wider">{account.type}</p>

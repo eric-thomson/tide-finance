@@ -14,8 +14,16 @@ const TransactionDialog = () => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="lg" className="rounded-full shadow-lg shadow-primary/20 bg-primary hover:bg-primary/90 text-white font-medium">
-          <Plus className="h-5 w-5 mr-2" /> Add Transaction
+        <Button 
+          size="lg" 
+          className="rounded-full shadow-lg shadow-primary/20 bg-primary hover:bg-primary/90 text-white font-medium p-0 h-14 w-14 hover:w-44 transition-all duration-300 group overflow-hidden"
+        >
+          <div className="flex items-center justify-center w-full px-4">
+            <Plus className="h-6 w-6 shrink-0" />
+            <span className="ml-2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              Add Transaction
+            </span>
+          </div>
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
