@@ -49,7 +49,7 @@ function AccountForm({ account, onSuccess }: { account?: any, onSuccess: () => v
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Account Name</Label>
+              <FormLabel>Account Name</FormLabel>
               <FormControl>
                 <Input placeholder="e.g. Chase Checking" {...field} />
               </FormControl>
@@ -62,7 +62,7 @@ function AccountForm({ account, onSuccess }: { account?: any, onSuccess: () => v
           name="type"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Account Type</Label>
+              <FormLabel>Account Type</FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
