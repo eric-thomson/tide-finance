@@ -2,8 +2,9 @@ import { useFinancial } from "@/lib/financial-data";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Plus, CreditCard, Wallet, Landmark, PiggyBank, Edit2, Trash2 } from "lucide-react";
+import { Plus, CreditCard, Wallet, Landmark, PiggyBank, Edit2, Trash2, MoreHorizontal } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -157,18 +158,25 @@ export default function Accounts() {
                 <div className="absolute top-0 right-0 p-4 opacity-10" style={{ color: account.color }}>
                   <Icon className="w-16 h-16" />
                 </div>
-                <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    className="h-8 w-8 hover:bg-white/50"
-                    onClick={() => {
-                      setEditingAccount(account);
-                      setIsDialogOpen(true);
-                    }}
-                  >
-                    <Edit2 className="h-4 w-4 text-primary" />
-                  </Button>
+                <div className="absolute top-2 right-2">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="glass-card">
+                      <DropdownMenuItem onClick={() => {
+                        setEditingAccount(account);
+                        setIsDialogOpen(true);
+                      }}>
+                        <Edit2 className="h-4 w-4 mr-2" /> Edit
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className="text-destructive">
+                        <Trash2 className="h-4 w-4 mr-2" /> Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
                 <CardHeader>
                   <p className="text-xs text-muted-foreground uppercase tracking-wider">{account.type}</p>

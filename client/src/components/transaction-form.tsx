@@ -22,13 +22,20 @@ const formSchema = z.object({
   })).optional()
 });
 
-export function TransactionForm({ onSuccess }: { onSuccess?: () => void }) {
+export function TransactionForm({ initialData, onSuccess }: { initialData?: any, onSuccess?: () => void }) {
   const { addTransaction, budgets, accounts } = useFinancial();
   const [showSplits, setShowSplits] = useState(false);
   
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
+    defaultValues: initialData ? {
+      description: initialData.description,
+      totalAmount: initialData.amount,
+      type: initialData.type,
+      accountId: initialData.accountId,
+      isSplit: false,
+      splits: [{ category: initialData.category, amount: initialData.amount }]
+    } : {
       description: "",
       totalAmount: 0,
       type: "expense",

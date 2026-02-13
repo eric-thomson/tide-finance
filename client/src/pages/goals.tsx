@@ -2,8 +2,9 @@ import { useFinancial } from "@/lib/financial-data";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Plus, Target } from "lucide-react";
+import { Plus, Target, MoreHorizontal, Edit2, Trash2 } from "lucide-react";
 import { format } from "date-fns";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 export default function Goals() {
   const { goals } = useFinancial();
@@ -36,12 +37,31 @@ export default function Goals() {
                 <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-primary/10 to-transparent z-0" />
                 
                 <CardHeader className="relative z-10 flex flex-row justify-between items-start">
-                  <div className="h-12 w-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-2xl">
-                    {goal.icon}
+                  <div className="flex gap-2 items-start">
+                    <div className="h-12 w-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-2xl">
+                      {goal.icon}
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <p className="text-xs text-muted-foreground uppercase tracking-wider">Target</p>
-                    <p className="font-bold text-lg">${goal.targetAmount.toLocaleString()}</p>
+                  <div className="flex items-start gap-2">
+                    <div className="text-right">
+                      <p className="text-xs text-muted-foreground uppercase tracking-wider">Target</p>
+                      <p className="font-bold text-lg">${goal.targetAmount.toLocaleString()}</p>
+                    </div>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="glass-card">
+                        <DropdownMenuItem>
+                          <Edit2 className="h-4 w-4 mr-2" /> Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="text-destructive">
+                          <Trash2 className="h-4 w-4 mr-2" /> Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 </CardHeader>
                 
