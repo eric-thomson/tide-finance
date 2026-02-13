@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useFinancial } from "@/lib/financial-data";
 import { toast } from "@/hooks/use-toast";
 import { Plus, Trash2, Split } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const formSchema = z.object({
   description: z.string().min(2, "Description must be at least 2 characters."),
@@ -18,7 +18,7 @@ const formSchema = z.object({
   isSplit: z.boolean().default(false),
   splits: z.array(z.object({
     category: z.string({ required_error: "Required" }),
-    amount: z.coerce.number().positive("Must be positive")
+    amount: z.coerce.number().min(0, "Must be at least 0")
   })).optional()
 });
 
@@ -43,6 +43,14 @@ export function TransactionForm({ onSuccess }: { onSuccess?: () => void }) {
     name: "splits"
   });
 
+  // Keep track of errors for debugging
+  const errors = form.formState.errors;
+  useEffect(() => {
+    if (Object.keys(errors).length > 0) {
+      console.log("Form Validation Errors:", errors);
+    }
+  }, [errors]);
+
   function onSubmit(values: z.infer<typeof formSchema>) {
     console.log("Submitting values:", values);
     if (values.isSplit) {
@@ -51,23 +59,24 @@ export function TransactionForm({ onSuccess }: { onSuccess?: () => void }) {
         toast({
           variant: "destructive",
           title: "Split error",
-          description: `Splits ($${splitTotal}) must equal total amount ($${values.totalAmount})`
+          description: `Splits ($${splitTotal.toFixed(2)}) must equal total amount ($${values.totalAmount.toFixed(2)})`
         });
         return;
       }
 
       values.splits?.forEach(split => {
-        addTransaction({
-          description: `${values.description} (${split.category})`,
-          amount: split.amount,
-          category: split.category,
-          type: values.type,
-          accountId: values.accountId,
-          date: new Date()
-        });
+        if (split.amount > 0) {
+          addTransaction({
+            description: `${values.description} (${split.category})`,
+            amount: split.amount,
+            category: split.category,
+            type: values.type,
+            accountId: values.accountId,
+            date: new Date()
+          });
+        }
       });
     } else {
-      // Logic for non-split transaction
       const category = values.splits?.[0]?.category || "Other";
       addTransaction({
         description: values.description,
@@ -80,8 +89,8 @@ export function TransactionForm({ onSuccess }: { onSuccess?: () => void }) {
     }
     
     toast({
-      title: "Transaction(s) added",
-      description: `${values.isSplit ? 'Split transactions' : 'Transaction'} recorded successfully.`
+      title: "Transaction added",
+      description: `Recorded successfully.`
     });
     
     form.reset();
@@ -92,7 +101,18 @@ export function TransactionForm({ onSuccess }: { onSuccess?: () => void }) {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={(e) => {
+        e.preventDefault();
+        console.log("Form submit triggered");
+        form.handleSubmit(onSubmit, (err) => {
+          console.error("Submit Errors:", err);
+          toast({
+            variant: "destructive",
+            title: "Validation Error",
+            description: "Please check the form for missing or invalid fields."
+          });
+        })(e);
+      }} className="space-y-6">
         <div className="grid grid-cols-2 gap-4">
           <FormField
             control={form.control}
@@ -100,7 +120,7 @@ export function TransactionForm({ onSuccess }: { onSuccess?: () => void }) {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Type</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value || ""}>
+                <Select onValueChange={field.onChange} value={field.value || "expense"}>
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue placeholder="Select type" />
@@ -197,26 +217,26 @@ export function TransactionForm({ onSuccess }: { onSuccess?: () => void }) {
             </div>
             {fields.map((field, index) => (
               <div key={field.id} className="flex gap-2 items-end">
-          <FormField
-            control={form.control}
-            name={`splits.${index}.category`}
-            render={({ field }) => (
-              <FormItem className="flex-1">
-                <Select onValueChange={field.onChange} value={field.value || ""}>
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Category" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {categories.map(cat => (
-                      <SelectItem key={cat} value={cat}>{cat}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </FormItem>
-            )}
-          />
+                <FormField
+                  control={form.control}
+                  name={`splits.${index}.category`}
+                  render={({ field }) => (
+                    <FormItem className="flex-1">
+                      <Select onValueChange={field.onChange} value={field.value || ""}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Category" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {categories.map(cat => (
+                            <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </FormItem>
+                  )}
+                />
                 <FormField
                   control={form.control}
                   name={`splits.${index}.amount`}
